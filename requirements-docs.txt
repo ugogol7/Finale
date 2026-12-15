@@ -1,0 +1,6 @@
+# Outils de génération du manuel et de la présentation (pas nécessaires à l'application)
+-r requirements.txt
+playwright>=1.40
+reportlab>=4.0
+python-pptx>=1.0
+matplotlib>=3.8
