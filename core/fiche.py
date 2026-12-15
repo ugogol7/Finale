@@ -19,7 +19,9 @@ from plotly.subplots import make_subplots
 from core import constants as C
 
 RAPPORT_TALON = 1.3       # [H] longueur / largeur du talon (forme elliptique)
-COULEURS = {"EVA": "#4C78A8", "TPU expansé": "#F58518", "PEBA": "#54A24B"}
+# Palette fixe des matériaux, dans tous les graphiques ; distinguable par les daltoniens (écart de
+# couleur simulé ≥ 9, contre 3,4 pour l'ancien couple orange / vert).
+COULEURS = {"EVA": "#2A78D6", "TPU expansé": "#EB6834", "PEBA": "#1BAF7A"}
 
 # PE de la fiche, dans l'ordre ; libellés et unités : C.LIBELLES (core/constants.py)
 PE_FICHE = ["F_max_PC", "taux_charge_PC_s", "eps_max", "eta_E", "masse_g", "raideur_N_mm",
@@ -131,8 +133,12 @@ def hypotheses():
     ]
 
 
-def fiche_excel(conception, pe_meta, pe_phys, contraintes_liste, titre="Fiche de conception"):
-    """Classeur Excel (bytes) : feuilles Conception, PE, Contraintes, Hypothèses."""
+def fiche_excel(conception, pe_meta, pe_phys, contraintes_liste, titre="Fiche de conception",
+                hypotheses_liste=None, profil=()):
+    """Classeur Excel (bytes) : feuilles Conception, PE, Contraintes, Hypothèses.
+
+    hypotheses_liste : hypothèses à imprimer à la place de hypotheses() ; profil : lignes
+    (paramètre, valeur, unité) du coureur, ajoutées à la conception (conseil coureur)."""
     pe, cont = tableau_fiche(conception, pe_meta, pe_phys, contraintes_liste)
     L, l = dimensions_talon(conception["A_cm2"])
     params = pd.DataFrame([
@@ -141,14 +147,14 @@ def fiche_excel(conception, pe_meta, pe_phys, contraintes_liste, titre="Fiche de
         (C.libelle("e_mm", False), round(float(conception["e_mm"]), 2), C.unite("e_mm")),
         (C.libelle("rho", False), round(float(conception["rho"]), 1), C.unite("rho")),
         (C.libelle("A_cm2", False), round(float(conception["A_cm2"]), 2), C.unite("A_cm2")),
-        ("Talon (ellipse) longueur x largeur", f"{L:.0f} x {l:.0f}", "mm"),
+        ("Talon (ellipse) longueur x largeur", f"{L:.0f} x {l:.0f}", "mm"), *profil,
     ], columns=["paramètre", "valeur", "unité"])
     buf = io.BytesIO()
     with pd.ExcelWriter(buf, engine="openpyxl") as w:
         params.to_excel(w, sheet_name="Conception", index=False)
         pe.to_excel(w, sheet_name="PE", index=False)
         cont.to_excel(w, sheet_name="Contraintes", index=False)
-        pd.DataFrame({"hypothèse": hypotheses()}).to_excel(w, sheet_name="Hypothèses", index=False)
+        pd.DataFrame({"hypothèse": hypotheses_liste or hypotheses()}).to_excel(w, sheet_name="Hypothèses", index=False)
         for ws in w.book.worksheets:
             for col in ws.columns:
                 ws.column_dimensions[col[0].column_letter].width = min(
@@ -170,8 +176,10 @@ def _fr(v, n=3):
     return f"{v:.{n}g}".replace(".", ",")
 
 
-def fiche_pdf(conception, pe_meta, pe_phys, contraintes_liste, titre="Fiche de conception"):
-    """Fiche PDF (bytes, une page A4) : paramètres, schéma, PE, contraintes, hypothèses."""
+def fiche_pdf(conception, pe_meta, pe_phys, contraintes_liste, titre="Fiche de conception",
+              hypotheses_liste=None, profil=()):
+    """Fiche PDF (bytes, une page A4) : paramètres, schéma, PE, contraintes, hypothèses
+    (hypotheses_liste et profil : voir fiche_excel)."""
     from reportlab.graphics.shapes import Drawing, Ellipse, Line, Rect, String
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
@@ -201,6 +209,7 @@ def fiche_pdf(conception, pe_meta, pe_phys, contraintes_liste, titre="Fiche de c
     for p in ("e_mm", "rho", "A_cm2"):
         params.append([C.libelle(p, False), _fr(float(conception[p]), 3), _latin(C.unite(p))])
     params.append(["Talon longueur x largeur", f"{L:.0f} x {l:.0f}", "mm"])
+    params += [[a, _latin(b), _latin(c)] for a, b, c in profil]
     # schéma à l'échelle 1:3 (1 mm réel -> 1/3 mm sur la page)
     k = mm / 3
     d = Drawing(80 * mm, 60 * mm)
@@ -230,8 +239,8 @@ def fiche_pdf(conception, pe_meta, pe_phys, contraintes_liste, titre="Fiche de c
                    _fr(r["marge (%)"], 2), r["verdict"]])
         st_c.add("TEXTCOLOR", (4, i), (4, i),
                  colors.HexColor("#1a7f37" if r["verdict"] == "Conforme" else "#c62828"))
-    story += [Table(lc, colWidths=[62 * mm, 25 * mm, 25 * mm, 22 * mm, 29 * mm], style=st_c),
+    story += [Table(lc, colWidths=[76 * mm, 25 * mm, 25 * mm, 22 * mm, 29 * mm], style=st_c),
               Spacer(1, 3 * mm), Paragraph("<b>Hypothèses</b>", styles["Heading4"])]
-    story += [Paragraph("- " + _latin(h).replace("<", "&lt;"), petit) for h in hypotheses()]
+    story += [Paragraph("- " + _latin(h).replace("<", "&lt;"), petit) for h in hypotheses_liste or hypotheses()]
     doc.build(story)
     return buf.getvalue()

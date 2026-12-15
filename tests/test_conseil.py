@@ -1,4 +1,4 @@
-"""Tests du conseil coureur (core/conseil.py, page 08) et du paramètre m_coureur de physics.simuler.
+"""Tests du conseil coureur (core/conseil.py, page Trouve ta semelle) et du paramètre m_coureur de physics.simuler.
 
 Lancer depuis la racine du projet :   python -m pytest tests -v
 """
@@ -180,20 +180,31 @@ def test_duree_et_libelles():
 
 
 # --- Page -----------------------------------------------------------------------------------
+def _obtenir(at):
+    """Enchaîne les étapes jusqu'au résultat."""
+    while at.session_state["parcours_etape"] < 4:
+        at.button(key="p_suite").click().run()
+    return at
+
+
 def test_page_conseil():
-    """Clic sur le bouton, puis changement de profil : résultat affiché, avertissements présents."""
-    at = AppTest.from_file(os.path.join(RACINE, "pages", "08_Conseil_coureur.py"),
-                           default_timeout=120).run()
+    """Parcours complet, puis changement de profil : résultat, détails et avertissements présents."""
+    at = AppTest.from_file(os.path.join(RACINE, "pages", "00_Accueil.py"), default_timeout=120).run()
     assert not at.exception
-    assert any("avis médical" in w.value or "avis \nmédical" in w.value for w in at.warning)
-    at.button[0].click().run()
+    assert any("avis médical" in c.value for c in at.caption)
+    _obtenir(at)
     assert not at.exception
-    assert at.session_state["conseil"]["materiau"] == "TPU expansé"       # 70 kg, polyvalent, 130 €
+    assert any("TPU expansé" in h.proto.body for h in at.get("html"))      # 70 kg, polyvalent, 130 €
     assert any("Conforme" in s.value for s in at.success)
-    at.slider(key="conseil_masse").set_value(90).run()
+    titres = [e.label for e in at.expander]
+    for t in ("Pourquoi ce matériau", "Les limites vérifiées, une par une", "Méthode et hypothèses"):
+        assert t in titres
+    at.button(key="p_modifier").click().run()
+    at.slider(key="p_masse").set_value(90).run()
+    at.button(key="p_suite").click().run()
+    at.button(key="p_suite").click().run()
+    at.slider(key="p_budget").set_value(80).run()
+    _obtenir(at)
     assert any("hors du domaine" in w.value for w in at.warning)
-    assert any("Le profil a changé" in i.value for i in at.info)
-    at.slider(key="conseil_budget").set_value(80).run()
-    at.button[0].click().run()
-    assert at.session_state["conseil"]["materiau"] == "EVA"
+    assert any("<div class='nom'>EVA</div>" in h.proto.body for h in at.get("html"))
     assert not at.exception

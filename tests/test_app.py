@@ -10,7 +10,7 @@ from streamlit.testing.v1 import AppTest
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = ["00_Accueil", "01_Contexte", "02_Modele_physique", "03_Donnees", "04_Analyse",
-         "05_Modelisation", "06_Prediction", "07_Optimisation", "08_Conseil_coureur"]
+         "05_Modelisation", "06_Prediction", "07_Optimisation"]
 
 
 @pytest.fixture(scope="module")

@@ -27,7 +27,7 @@ from core import optimizer as O
 from core import robust as R
 from core import surrogate as S
 
-st.set_page_config(page_title="Optimisation - Semelle de running", layout="wide")
+st.set_page_config(page_title="Optimisation - Semelle de running", page_icon="👟", layout="wide")
 st.title("Optimisation")
 
 COLS_PE = ["F_max_PC", "taux_charge_PC_s", "eps_max", "eta_E", "masse_g", "raideur_N_mm",
