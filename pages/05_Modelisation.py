@@ -21,9 +21,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core import constants as C
 from core import data_loader as DL
+from core import fiche as F
 from core import surrogate as S
 
-st.set_page_config(page_title="Modélisation - Semelle de running", layout="wide")
+st.set_page_config(page_title="Modélisation - Semelle de running", page_icon="👟", layout="wide")
 
 
 def _noms(cols):
@@ -202,7 +203,7 @@ for j, pe in enumerate(meta["PE"]):
     if meta["materiau_test"] is not None:
         d[C.libelle("materiau")] = meta["materiau_test"]
     fig = px.scatter(d, x=x_lib, y=y_lib, color=C.libelle("materiau") if len(d.columns) > 2
-                     else None, opacity=0.6)
+                     else None, opacity=0.6, color_discrete_map=F.COULEURS)
     fig.update_traces(marker_size=5)
     if avec_lin:
         fig.add_trace(go.Scatter(x=y, y=meta["Y_pred_lin"][:, j], mode="markers",
@@ -307,6 +308,7 @@ pe_res = st.selectbox("PE pour le graphique des résidus", PE,
                       index=PE.index("eta_E") if "eta_E" in PE else 0, format_func=C.libelle)
 d = res[res["PE"] == pe_res]
 fig = px.scatter(d, x="mesuré", y="résidu", color="materiau" if len(mpm) else None, opacity=0.6,
+                 color_discrete_map=F.COULEURS,
                  labels={"mesuré": f"{C.libelle(pe_res)}, valeur réelle (modèle physique)",
                          "résidu": f"résidu = prédit - réel ({C.unite(pe_res) or 'sans unité'})",
                          "materiau": C.libelle("materiau")},

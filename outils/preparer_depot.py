@@ -12,7 +12,7 @@ RACINE = Path(__file__).resolve().parent.parent
 CIBLE = RACINE / "A_DEPOSER_SUR_GITHUB"
 
 FICHIERS = ["app.py", "requirements.txt", "requirements-dev.txt", "requirements-docs.txt",
-            "README.md", ".gitignore",
+            "README.md", ".gitignore", ".streamlit/config.toml",
             "DEPLOIEMENT.md", "data/dataset_semelle.xlsx", "data/dataset_semelle.csv",
             "models/metamodele_mlp.joblib"]
 MOTIFS = ["core/*.py", "pages/*.py", "tests/*.py", "outils/*.py"]

@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import constants as C
 from core import data_loader as DL
 
-st.set_page_config(page_title="Données - Semelle de running", layout="wide")
+st.set_page_config(page_title="Données - Semelle de running", page_icon="👟", layout="wide")
 st.title("Données")
 
 

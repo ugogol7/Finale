@@ -16,8 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core import analysis as AN
 from core import constants as C
+from core import fiche as F
 
-st.set_page_config(page_title="Analyse - Semelle de running", layout="wide")
+st.set_page_config(page_title="Analyse - Semelle de running", page_icon="👟", layout="wide")
 st.title("Analyse")
 
 # --- Données de la page Données ------------------------------------------
@@ -71,6 +72,7 @@ degre = c3.radio("Courbe de tendance", [1, 2], horizontal=True,
 par_materiau = bool(col_mat) and st.checkbox("Une courbe de tendance par matériau", value=False)
 
 fig = px.scatter(df, x=pa, y=pe, color=col_mat, opacity=0.5,
+                 color_discrete_map=F.COULEURS,
                  labels={c: C.libelle(c) for c in (pa, pe, "materiau")},
                  title=f"{C.libelle(pe, False)} en fonction de : {C.libelle(pa, False).lower()}")
 fig.update_traces(marker_size=5)
@@ -79,6 +81,7 @@ for nom, sous_df in groupes:
     coefs, r2 = AN.ajuster_tendance(sous_df[pa], sous_df[pe], degre)
     xs, ys = AN.courbe_tendance(sous_df[pa], coefs)
     fig.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line_width=3,
+                             line_color=F.COULEURS.get(nom, "#1B2430"),
                              name=f"tendance {nom} (R² = {r2:.2f})"))
 fig.update_layout(height=550)
 st.plotly_chart(fig, width="stretch")

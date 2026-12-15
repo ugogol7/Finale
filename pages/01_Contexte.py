@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core import constants as C
 
-st.set_page_config(page_title="Contexte - Semelle de running", layout="wide")
+st.set_page_config(page_title="Contexte - Semelle de running", page_icon="👟", layout="wide")
 st.title("Contexte")
 
 # --- 1. Problème -----------------------------------------------------------------
@@ -87,7 +87,7 @@ c3.metric("Vitesse d'impact v0", f"{C.V0_REF} m/s")
 c4.metric("Énergie cinétique avant impact", f"{Ec:.2f} J")
 st.markdown(
     f"- Pas de profil de coureur variable : toutes les conceptions sont comparées dans les mêmes "
-    f"conditions. Seule la page Conseil coureur fait varier la masse du coureur.\n"
+    f"conditions. Seule la page Trouve ta semelle fait varier la masse du coureur.\n"
     f"- Masse effective : 5,3 % (Chi & Schmitt 2005) à 6,9-12 % (Sinclair 2018) de la masse du "
     f"corps ; on retient {100 * C.FRAC_MASSE_EFF:.0f} %.\n"
     f"- v0 = {C.V0_REF} m/s est une hypothèse : l'énergie cinétique ({Ec:.1f} J) reste dans la "
@@ -111,7 +111,7 @@ contraintes → vérification de l'optimum avec le modèle physique**.
 | Modélisation | apprentissage du réseau de neurones (80 / 20), comparaison à la régression linéaire |
 | Prédiction | PE d'une nouvelle conception, comparaison au modèle physique |
 | Optimisation | préréglages de gamme, optimum par matériau, front de Pareto, vérification physique |
-| Conseil coureur | matériau et semelle conseillés selon la masse, l'envie et le budget d'un coureur |
+| Trouve ta semelle | matériau et semelle conseillés selon le profil, l'envie et le budget d'un coureur |
 
 L'ingénieur choisit le compromis final parmi les solutions proposées.
 """)

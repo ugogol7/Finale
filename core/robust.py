@@ -36,14 +36,14 @@ def deficits(pe, contraintes):
     return out
 
 
-def verifier_scenarios(ligne, gamme, scenarios=None):
+def verifier_scenarios(ligne, gamme, scenarios=None, **profil):
     """PE physiques de la conception dans chaque scénario : DataFrame (une ligne par scénario)
-    avec les contraintes violées (limites réelles de la gamme)."""
+    avec les contraintes violées (limites réelles de la gamme). profil : v0 et m_coureur du coureur."""
     scenarios = scenarios or SCENARIOS_TOUS
     contraintes = O.liste_contraintes(gamme)
     lignes = []
     for scen, param, fE, n in scenarios:
-        pe = SE.simuler_scenario(ligne, fE, n)
+        pe = SE.simuler_scenario(ligne, fE, n, **profil)
         viol = O.violations(pe, contraintes, tol_rel=O.TOL_VERIF_PHYSIQUE)
         lignes.append({"scénario": scen, **{p: pe[p] for p in SE.PE_SUIVIS},
                        "respecte": not viol, "violations": "; ".join(viol),

@@ -34,6 +34,16 @@ REFERENCES = {
     "FX Footwear 2026": (
         "FX Footwear (Fuxiang Group). Supercritical Fluid Foaming Materials: EVA, TPU, TPEE & PEBA "
         "Explained, 29/04/2026. https://fxfootwear.com/supercritical-fluid-foaming-materials/"),
+    "Clark 2020": (
+        "Clark K.P., Meng C.R., Stearne D.J. 'Whip from the hip': thigh angular motion, ground contact "
+        "mechanics, and running speed. Biology Open 9(10):bio053546, 2020. "
+        "https://doi.org/10.1242/bio.053546"),
+    "Brevet US 11378477": (
+        "Kent State University. Apparatus for measuring surface profile of normal and shear stress. "
+        "Brevet US 11,378,477 B2, 2022. https://patents.google.com/patent/US11378477B2/en"),
+    "Pointure (Wikipédia)": (
+        "Shoe size, Wikipedia : pointure européenne = 3/2 × longueur du pied (cm) + 2. "
+        "https://en.wikipedia.org/wiki/Shoe_size"),
 }
 
 # --- Constantes générales -------------------------------------------------
@@ -179,7 +189,7 @@ def a_sourcer():
 
 # --- Conseil coureur (core/conseil.py) -----------------------------------------------
 # Profil demandé à l'utilisateur : masse (kg), envie, budget (euros). Choix de l'équipe, sans source :
-# voir HYPOTHESES_CONSEIL, affiché dans la page Conseil coureur.
+# voir HYPOTHESES_CONSEIL, affiché sous le résultat de la page « Trouve ta semelle ».
 PLAGE_MASSE_COUREUR = (50.0, 100.0)     # kg, curseur de la page
 PLAGE_BUDGET = (50, 300)                # euros, curseur de la page
 
@@ -232,6 +242,81 @@ HYPOTHESES_CONSEIL = [
 ]
 
 
+# --- Profil facultatif : allure et pointure (hypothèses « à justifier ») ------------------------
+# Profil non renseigné : vitesse d'impact V0_REF et surface d'appui optimisée, comme avant.
+#
+# Allure -> vitesse d'impact : v0 = 0,27 x - 0,02, x = vitesse de course en m/s (= 1000 / (60 × allure
+# en min/km)). Régression de Clark 2020 (154 essais, 3,1 à 10,0 m/s) sur la vitesse verticale de la
+# CHEVILLE à la pose du pied. À justifier : on l'applique à la compression de la semelle au talon, et
+# on la prolonge sous 3,1 m/s (allures plus lentes que 5:23 min/km), avec un avertissement.
+# V0_REF = 1,2 m/s correspond à 4,5 m/s, soit environ 3:41 min/km.
+V0_PENTE = 0.27                         # sans unité
+V0_ORDONNEE = -0.02                     # m/s
+PLAGE_VITESSE_MESUREE = (3.1, 10.0)     # m/s, essais de Clark 2020
+# Entre 5:23 et ALLURE_EXTRAPOLEE (incluse), simple note : la droite est peu prolongée. Au-delà, le
+# conseil est « Extrapolé ». Seuil à justifier (choix de l'équipe).
+ALLURE_EXTRAPOLEE = 6.5                 # min/km
+PLAGE_ALLURE = (3.5, 8.0)               # min/km, choix proposés dans les pages
+
+# Pointure -> surface d'appui du talon : A = A_POINTURE_REF × (L / L_ref)², L = longueur du pied
+# = (pointure - 2) × 2/3 cm. Point de calage : 35 cm² pour une taille US 10 (« rough estimation »,
+# brevet US 11378477), prise ici comme équivalente à une pointure 43. À justifier : le calage, et le
+# fait que la surface suive le carré de la longueur. De 35 à 48, A reste dans BORNES_PA (20 à 45 cm²).
+POINTURE_REF = 43.0
+A_POINTURE_REF = 35.0                   # cm2
+PLAGE_POINTURE = (35, 48)
+
+
+def v0_depuis_allure(allure_min_km):
+    """Vitesse d'impact [m/s] pour une allure [min/km] ; None -> V0_REF."""
+    if allure_min_km is None:
+        return V0_REF
+    return V0_PENTE * 1000.0 / (60.0 * allure_min_km) + V0_ORDONNEE
+
+
+def longueur_pied_cm(pointure):
+    """Longueur du pied [cm] pour une pointure européenne (pointure = 3/2 × longueur + 2)."""
+    return (pointure - 2.0) * 2.0 / 3.0
+
+
+def surface_depuis_pointure(pointure):
+    """Surface d'appui du talon [cm2] fixée par la pointure européenne ; None -> None (optimisée)."""
+    if pointure is None:
+        return None
+    return A_POINTURE_REF * (longueur_pied_cm(pointure) / longueur_pied_cm(POINTURE_REF)) ** 2
+
+
+def texte_allure(allure_min_km):
+    """5.5 -> « 5:30 min/km »."""
+    if allure_min_km is None:
+        return "Je ne sais pas"
+    s = round(allure_min_km * 60)
+    return f"{s // 60}:{s % 60:02d} min/km"
+
+
+# Affichées avec HYPOTHESES_CONSEIL ; statut « à justifier » : choix de l'équipe à défendre, appuyé ou
+# non sur une source qui ne porte pas exactement sur ce cas.
+HYPOTHESES_PROFIL = [
+    ("Allure → vitesse d'impact : v0 = 0,27 × vitesse de course (m/s) − 0,02", "à justifier",
+     "régression de Clark 2020 sur la vitesse verticale de la cheville à la pose du pied (3,1 à 10 m/s) ; "
+     "appliquée ici à l'écrasement de la semelle au talon, et prolongée aux allures plus lentes que "
+     "5:23 min/km"),
+    ("Allure entre 5:23 et 6:30 min/km : simple note ; au-delà de 6:30, conseil « Extrapolé »",
+     "à justifier", "seuil choisi par l'équipe : à 6:30 min/km, la vitesse de course est 17 % sous la plus "
+                    "lente mesurée par Clark 2020"),
+    ("Allure non renseignée : vitesse d'impact de 1,2 m/s", "à justifier",
+     "valeur de référence du projet ; avec la relation ci-dessus, c'est une allure d'environ 3:41 min/km"),
+    ("Pointure → surface du talon : 35 cm² en 43, proportionnelle au carré de la longueur du pied",
+     "à justifier",
+     "35 cm² pour un pied de taille US 10, estimation grossière citée dans le brevet US 11378477 ; la "
+     "loi en carré de la longueur est un choix de l'équipe (pied agrandi sans changer de forme)"),
+    ("Pointure non renseignée : surface d'appui choisie par l'optimisation", "à justifier",
+     "comportement d'origine ; elle prend presque toujours la valeur minimale, 20 cm²"),
+    ("« Mousse plus souple que prévu » : module de la mousse réduit de 30 %", "à justifier",
+     "même scénario que le mode robuste de la page Optimisation"),
+]
+
+
 def gamme_du_budget(budget_eur):
     """Nom de la gamme (clé de BUDGETS) pour un budget en euros."""
     bas, haut = SEUILS_BUDGET
@@ -274,6 +359,9 @@ LIBELLES = {
     # conseil coureur
     "masse_coureur_kg": "Masse du coureur (kg)",
     "budget_eur": "Budget (€)",
+    "allure_min_km": "Allure habituelle (min/km)",
+    "pointure": "Pointure (européenne)",
+    "statut_conseil": "Statut",
     "envie": "Envie du coureur",
     "verdict": "Verdict",
 }

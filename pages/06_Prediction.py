@@ -23,7 +23,7 @@ from core import optimizer as O
 from core import physics as P
 from core import surrogate as S
 
-st.set_page_config(page_title="Prédiction - Semelle de running", layout="wide")
+st.set_page_config(page_title="Prédiction - Semelle de running", page_icon="👟", layout="wide")
 st.title("Prédiction")
 
 

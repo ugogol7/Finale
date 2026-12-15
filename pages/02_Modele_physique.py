@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import constants as C
 from core import physics as P
 
-st.set_page_config(page_title="Modèle physique - Semelle de running", layout="wide")
+st.set_page_config(page_title="Modèle physique - Semelle de running", page_icon="👟", layout="wide")
 st.title("Modèle physique")
 
 # --- 1. Équations -------------------------------------------------------------

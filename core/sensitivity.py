@@ -45,12 +45,14 @@ def facteur_ancrage(materiau, rho, n):
     return (m["rho_ref"] / m["rho_s"]) ** (C.N_GA - n)
 
 
-def simuler_scenario(ligne, facteur_E=1.0, n=C.N_GA):
-    """PE du modèle physique pour la conception 'ligne' (e_mm, rho, A_cm2, materiau)."""
+def simuler_scenario(ligne, facteur_E=1.0, n=C.N_GA, **profil):
+    """PE du modèle physique pour la conception 'ligne' (e_mm, rho, A_cm2, materiau).
+
+    profil : v0 et m_coureur de physics.simuler (par défaut, le coureur de référence)."""
     mat = ligne["materiau"]
     f = facteur_E * facteur_ancrage(mat, ligne["rho"], n)
     return P.simuler(float(ligne["e_mm"]), float(ligne["rho"]), float(ligne["A_cm2"]), mat,
-                     n=n, facteur_E=f)
+                     n=n, facteur_E=f, **profil)
 
 
 def optimums_gammes(meta, gammes=None, n_departs=5):
